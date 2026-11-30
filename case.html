@@ -1,110 +1,87 @@
 <!doctype html>
 <html lang="uk">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Справа — Cluster</title>
-    <meta
-      name="description"
-      content="Матеріали справи: що сталося, як діяла атака, наслідки, захист і навчальні висновки."
-    />
-    <meta name="theme-color" content="#1c1814" />
-    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Справа — Cluster</title>
+  <meta name="description" content="Матеріали справи: паспорт інциденту, хронологія, реконструкція атаки, висновки слідства та тест.">
+  <meta name="theme-color" content="#17100a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='26' r='18' fill='%23d7362b'/%3E%3Ccircle cx='26' cy='20' r='6' fill='%23fff' opacity='.7'/%3E%3Cpath d='M32 44v16' stroke='%23999' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 
-    <link rel="stylesheet" href="css/tokens.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/board.css" />
-    <link rel="stylesheet" href="css/case.css" />
-    <script type="module" src="js/case.js"></script>
-  </head>
-  <body>
-    <a class="skip-link" href="#case-content">Перейти до матеріалів справи</a>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;800&family=Special+Elite&display=swap">
 
-    <header class="site-header">
-      <div class="container site-header__inner">
-        <a class="logo" href="./" aria-label="Cluster — на головну">
-          <img class="logo__mark" src="assets/icons/favicon.svg" alt="" width="28" height="28" />
-          Cluster
-        </a>
-        <div class="controls" role="group" aria-label="Налаштування відображення">
-          <button class="toggle" type="button" data-setting="noEffects" aria-pressed="false">
-            Без ефектів
-          </button>
-        </div>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/case.css">
+</head>
+<body class="page-case">
+  <a class="skip-link" href="#case">Перейти до матеріалів справи</a>
+
+  <header class="case-topbar">
+    <a class="back-link" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      До дошки
+    </a>
+    <nav class="case-topbar__crumb" aria-label="Навігаційний ланцюжок">
+      <ol>
+        <li><a href="index.html">Архів</a></li>
+        <li aria-current="page" id="crumb-current">Справа</li>
+      </ol>
+    </nav>
+    <div class="tools" role="toolbar" aria-label="Режими огляду">
+      <button type="button" class="tool-btn" data-action="flashlight" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6l1 5H8z"/><path d="M8 7h8l-2 6v8h-4v-8z"/><path d="M12 15v2"/></svg>
+        <span class="tool-btn__label">Ліхтарик</span> <kbd>L</kbd>
+      </button>
+      <button type="button" class="tool-btn tool-btn--uv" data-action="uv" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+        <span class="tool-btn__label">УФ-лампа</span> <kbd>Alt+U</kbd>
+      </button>
+      <button type="button" class="tool-btn tool-btn--icon" data-action="help" aria-haspopup="dialog" aria-label="Гарячі клавіші">
+        <kbd aria-hidden="true">?</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="case" class="dossier" tabindex="-1">
+    <div id="case-root" aria-busy="true">
+      <div class="dossier__loading" aria-hidden="true">
+        <span class="stamp">Завантаження справи…</span>
       </div>
-    </header>
+    </div>
+  </main>
 
-    <main id="main">
-      <div class="container case-header">
-        <a class="back-link" href="./">← До дошки розслідувань</a>
-        <span class="case-header__number" data-case-number></span>
-        <h1 data-case-title>Завантаження справи…</h1>
-        <dl class="case-meta" data-case-meta>
-          <div><dt>Дата:</dt><dd data-meta="date">—</dd></div>
-          <div><dt>Тип загрози:</dt><dd data-meta="threat">—</dd></div>
-          <div><dt>Рівень небезпеки:</dt><dd data-meta="level">—</dd></div>
-        </dl>
-      </div>
+  <footer class="site-footer">
+    <p>Cluster · освітній проєкт про кібербезпеку · 2026</p>
+    <p>Дані — з відкритих звітів урядів, компаній і ЗМІ.</p>
+  </footer>
 
-      <div class="container">
-        <div class="status-message" data-case-error hidden>
-          <p>Такої справи немає в архіві. Можливо, посилання застаріло.</p>
-          <a href="./">Повернутися до дошки розслідувань</a>
-        </div>
+  <div class="fl-hint" id="fl-hint" hidden>
+    <span>Шукайте приховані написи у справі</span>
+    <button type="button" class="tool-btn" data-action="lights-on">Увімкнути світло <kbd>Esc</kbd></button>
+  </div>
 
-        <!-- Єдиний шаблон для всіх справ: 5 розділів у фіксованому порядку.
-             Текст підставляє js/case.js із data/cases/<id>.json → sections.<ключ> -->
-        <article id="case-content" class="board case-board" data-case-board tabindex="-1">
-          <div class="notes">
-            <figure class="evidence">
-              <span class="pin" aria-hidden="true"></span>
-              <img data-case-image src="" alt="" width="400" height="300" decoding="async" />
-              <figcaption data-case-caption></figcaption>
-            </figure>
+  <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
 
-            <section class="note" data-section="what" aria-labelledby="s-what">
-              <span class="pin" aria-hidden="true"></span>
-              <h2 id="s-what"><span class="note__index">01</span> Що сталося</h2>
-              <div class="note__body"></div>
-            </section>
+  <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+    <div class="help-dialog__inner">
+      <button type="button" class="help-dialog__close" data-close aria-label="Закрити">×</button>
+      <h2 id="help-title">Інструменти слідчого</h2>
+      <dl>
+        <dt><kbd>L</kbd></dt><dd>Ліхтарик: вимкнути / увімкнути світло</dd>
+        <dt><kbd>Alt</kbd> + <kbd>U</kbd></dt><dd>УФ-лампа: проявляє приховані написи</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Увімкнути світло / закрити вікно</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Попередня / наступна справа</dd>
+        <dt><kbd>?</kbd></dt><dd>Це вікно</dd>
+      </dl>
+      <p class="note-line">Під УФ на фото доказу проступає примітка слідчого.</p>
+    </div>
+  </dialog>
 
-            <section class="note" data-section="how" aria-labelledby="s-how">
-              <span class="pin" aria-hidden="true"></span>
-              <h2 id="s-how"><span class="note__index">02</span> Як діяла атака</h2>
-              <div class="note__body"></div>
-            </section>
-
-            <section class="note" data-section="impact" aria-labelledby="s-impact">
-              <span class="pin" aria-hidden="true"></span>
-              <h2 id="s-impact"><span class="note__index">03</span> Наслідки</h2>
-              <div class="note__body"></div>
-            </section>
-
-            <section class="note" data-section="defense" aria-labelledby="s-defense">
-              <span class="pin" aria-hidden="true"></span>
-              <h2 id="s-defense"><span class="note__index">04</span> Як захиститися</h2>
-              <div class="note__body"></div>
-            </section>
-
-            <section class="note" data-section="lessons" aria-labelledby="s-lessons">
-              <span class="pin" aria-hidden="true"></span>
-              <h2 id="s-lessons"><span class="note__index">05</span> Навчальні висновки</h2>
-              <div class="note__body"></div>
-            </section>
-          </div>
-        </article>
-
-        <nav class="case-nav" aria-label="Інші справи">
-          <a data-nav-prev href="#" hidden></a>
-          <a data-nav-next href="#" hidden></a>
-        </nav>
-      </div>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container">
-        Навчальний студентський проєкт про кібербезпеку. Усі справи на дошці — навчальні приклади.
-      </div>
-    </footer>
-  </body>
+  <script src="js/cases-data.js"></script>
+  <script src="js/flashlight.js"></script>
+  <script src="js/case-page.js"></script>
+</body>
 </html>

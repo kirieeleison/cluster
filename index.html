@@ -1,86 +1,117 @@
 <!doctype html>
 <html lang="uk">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Cluster — Дошка розслідувань</title>
-    <meta
-      name="description"
-      content="Cluster — інтерактивна дошка розслідувань реальних типів кібератак: як вони працюють і як від них захиститися."
-    />
-    <meta name="theme-color" content="#1c1814" />
-    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="data/cases.json" as="fetch" crossorigin="anonymous" />
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cluster — дошка розслідувань кіберінцидентів</title>
+  <meta name="description" content="Інтерактивна детективна дошка: 10 реальних кібератак — від Stuxnet до атаки на Київстар. Хронологія, реконструкція, висновки та тести.">
+  <meta name="theme-color" content="#17100a">
+  <meta property="og:title" content="Cluster — дошка розслідувань">
+  <meta property="og:description" content="10 кіберінцидентів, що змінили правила гри. Освітній проєкт про кібербезпеку.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='26' r='18' fill='%23d7362b'/%3E%3Ccircle cx='26' cy='20' r='6' fill='%23fff' opacity='.7'/%3E%3Cpath d='M32 44v16' stroke='%23999' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 
-    <link rel="stylesheet" href="css/tokens.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/board.css" />
-    <script type="module" src="js/board.js"></script>
-  </head>
-  <body>
-    <a class="skip-link" href="#board">Перейти до дошки</a>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;800&family=Special+Elite&display=swap">
 
-    <header class="site-header">
-      <div class="container site-header__inner">
-        <a class="logo" href="./" aria-label="Cluster — на головну">
-          <img class="logo__mark" src="assets/icons/favicon.svg" alt="" width="28" height="28" />
-          Cluster
-        </a>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/board.css">
+</head>
+<body class="page-board" data-flashlight="auto">
+  <a class="skip-link" href="#board">Перейти до дошки</a>
 
-        <div class="controls" role="group" aria-label="Налаштування відображення">
-          <button class="toggle" type="button" data-setting="illuminateAll" aria-pressed="false">
-            Підсвітити все
-          </button>
-          <button class="toggle" type="button" data-setting="noEffects" aria-pressed="false">
-            Без ефектів
-          </button>
+  <header class="site-header">
+    <div class="site-header__brand">
+      <span class="logo-stamp" aria-hidden="true">CLUSTER</span>
+      <div>
+        <p class="eyebrow">Відділ кіберрозслідувань · Архів справ</p>
+        <h1 class="site-title">10 кібератак, що <em>змінили правила гри</em></h1>
+      </div>
+    </div>
+
+    <div class="tools" role="toolbar" aria-label="Режими огляду">
+      <button type="button" class="tool-btn" data-action="flashlight" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6l1 5H8z"/><path d="M8 7h8l-2 6v8h-4v-8z"/><path d="M12 15v2"/></svg>
+        <span class="tool-btn__label">Ліхтарик</span> <kbd>L</kbd>
+      </button>
+      <button type="button" class="tool-btn tool-btn--uv" data-action="uv" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+        <span class="tool-btn__label">УФ-лампа</span> <kbd>Alt+U</kbd>
+      </button>
+      <button type="button" class="tool-btn tool-btn--icon" data-action="help" aria-haspopup="dialog" aria-label="Гарячі клавіші">
+        <kbd aria-hidden="true">?</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="filters" aria-label="Фільтри справ">
+      <div class="filter-group" role="group" aria-labelledby="f-years-label">
+        <span class="filter-group__label" id="f-years-label">Рік</span>
+        <div class="chips" id="filter-years"></div>
+      </div>
+      <div class="filter-group" role="group" aria-labelledby="f-vectors-label">
+        <span class="filter-group__label" id="f-vectors-label">Вектор</span>
+        <div class="chips" id="filter-vectors"></div>
+      </div>
+      <div class="filters__meta">
+        <p class="filters__count" id="filter-count" role="status" aria-live="polite"></p>
+        <button type="button" class="link-btn" id="filter-reset">Скинути</button>
+      </div>
+    </section>
+
+    <section class="board" id="board" aria-labelledby="board-title" tabindex="-1">
+      <h2 class="sr-only" id="board-title">Дошка доказів: 10 справ</h2>
+      <div class="board__frame">
+        <div class="board__surface" id="board-surface">
+          <ol class="board__grid" id="board-grid" aria-label="Справи"></ol>
+          <svg class="threads" id="threads" aria-hidden="true" focusable="false"></svg>
+          <p class="uv-ink board__uv-message" aria-hidden="true">Найслабша ланка — завжди людина</p>
         </div>
       </div>
-    </header>
 
-    <main id="main">
-      <section class="container board-intro" aria-labelledby="page-title">
-        <h1 id="page-title">Дошка розслідувань</h1>
-        <p class="lead">
-          Кожне фото — справа про реальний тип кібератаки. Посвітіть ліхтариком, знайдіть зв'язки
-          й відкрийте справу, щоб дізнатися, як діяли зловмисники та як захиститися.
+      <noscript>
+        <p style="padding:1rem;background:#f5eedc;color:#1d1914">
+          Для дошки потрібен JavaScript. Увімкніть його в налаштуваннях браузера.
         </p>
-        <p class="hint">
-          Темно? Натисніть «Підсвітити все». На сенсорних екранах дошку підсвічено автоматично.
-        </p>
-      </section>
+      </noscript>
+    </section>
 
-      <div class="container">
-        <section id="board" class="board" data-board aria-label="Справи на дошці" tabindex="-1">
-          <ol class="board__cards" data-board-cards>
-            <!-- Картки створює js/board.js з data/cases.json -->
-          </ol>
-          <noscript>
-            <p class="status-message">
-              Для роботи дошки потрібен JavaScript. Увімкніть його в налаштуваннях браузера.
-            </p>
-          </noscript>
-        </section>
-      </div>
-    </main>
+    <section class="legend" id="legend" aria-label="Статистика архіву"></section>
+  </main>
 
-    <footer class="site-footer">
-      <div class="container">
-        Навчальний студентський проєкт про кібербезпеку. Усі справи на дошці — навчальні приклади.
-      </div>
-    </footer>
+  <footer class="site-footer">
+    <p>Cluster · освітній проєкт про кібербезпеку · 2026</p>
+    <p>Дані — з відкритих звітів урядів, компаній і ЗМІ. <a href="#" data-action="help">Гарячі клавіші</a></p>
+  </footer>
 
-    <!-- Шаблон картки справи. Дизайнер може змінювати розмітку,
-         але класи card__* використовує js/board.js — не перейменовуйте їх. -->
-    <template id="card-template">
-      <li class="card">
-        <span class="pin" aria-hidden="true"></span>
-        <img class="card__photo" src="" alt="" width="400" height="300" loading="lazy" decoding="async" />
-        <span class="card__number"></span>
-        <h2 class="card__title"><a class="card__link" href="#"></a></h2>
-        <p class="card__summary"></p>
-        <span class="card__tag"></span>
-      </li>
-    </template>
-  </body>
+  <!-- Підказка, видима лише «вночі» -->
+  <div class="fl-hint" id="fl-hint" hidden>
+    <span>Посвітіть ліхтариком на докази</span>
+    <button type="button" class="tool-btn" data-action="lights-on">Увімкнути світло <kbd>Esc</kbd></button>
+  </div>
+
+  <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+
+  <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+    <div class="help-dialog__inner">
+      <button type="button" class="help-dialog__close" data-close aria-label="Закрити">×</button>
+      <h2 id="help-title">Інструменти слідчого</h2>
+      <dl>
+        <dt><kbd>L</kbd></dt><dd>Ліхтарик: вимкнути / увімкнути світло</dd>
+        <dt><kbd>Alt</kbd> + <kbd>U</kbd></dt><dd>УФ-лампа: проявляє приховані написи</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Увімкнути світло / закрити вікно</dd>
+        <dt><kbd>Tab</kbd></dt><dd>Перехід між доказами — промінь іде за фокусом</dd>
+        <dt><kbd>Enter</kbd></dt><dd>Відкрити справу</dd>
+        <dt><kbd>?</kbd></dt><dd>Це вікно</dd>
+      </dl>
+      <p class="note-line">Підказка: під УФ на кожному доказі є прихований напис.</p>
+    </div>
+  </dialog>
+
+  <script src="js/cases-data.js"></script>
+  <script src="js/flashlight.js"></script>
+  <script src="js/board.js"></script>
+</body>
 </html>
